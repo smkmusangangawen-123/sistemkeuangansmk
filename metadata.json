@@ -1,0 +1,6 @@
+{
+  "name": "SisKeu Musanga",
+  "description": "Sistem Informasi Manajemen Keuangan & Tagihan Siswa Terpadu Multi-Kampus dengan RBAC Dinamis, Import Excel, dan Export PDF/Excel/Word Resmi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

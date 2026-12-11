@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+coverage/
+data/
+*.db
+*.db-shm
+*.db-wal
+.aistudio/
+.playwright-cli/
+.DS_Store
+Thumbs.db
+*.log
+.env*
+!.env.example
