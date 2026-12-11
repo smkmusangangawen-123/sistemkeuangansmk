@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LogOut, Palette } from 'lucide-react';
 import { AdminView } from './components/AdminView';
+import { AndroidNavigation } from './components/AndroidNavigation';
 import {
   BackgroundSettingsModal,
   resolveDashboardBackgroundStyle,
@@ -11,6 +12,7 @@ import { ImportView } from './components/ImportView';
 import { LoginView } from './components/LoginView';
 import { PengembanganView } from './components/PengembanganView';
 import { PpdbView } from './components/PpdbView';
+import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
 import { ReportsView } from './components/ReportsView';
 import { Sidebar, type NavSection } from './components/Sidebar';
 import { SppView } from './components/SppView';
@@ -168,10 +170,24 @@ export default function App() {
       />
 
       <div className="relative z-10 flex-1 flex flex-col min-w-0">
-        {/* Top Bar Contract: 3 clean single-line zones */}
-        <header className="bg-white/[0.04] backdrop-blur-xl border-b border-white/10 px-6 py-3.5 flex items-center justify-between gap-8 no-print">
-          <div className="text-sm font-semibold text-white whitespace-nowrap truncate">
-            SisKeu Musanga / {SECTION_TITLES[activeSection]}
+        {/* Top Bar Contract: Android App Bar on mobile, 3 clean zones on desktop */}
+        <header className="sticky top-0 z-30 md:static bg-white/[0.04] backdrop-blur-xl border-b border-white/10 px-4 py-3 md:px-6 md:py-3.5 flex items-center justify-between gap-3 md:gap-8 no-print">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src={meta?.schoolProfile.logoData || '/assets/logo-sekolah.png'}
+              alt="Logo SisKeu Musanga"
+              referrerPolicy="no-referrer"
+              className="w-7 h-7 rounded-full object-contain shrink-0 md:hidden bg-slate-900/60 border border-cyan-400/25 p-0.5"
+            />
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-white whitespace-nowrap truncate">
+                <span className="hidden md:inline">SisKeu Musanga / </span>
+                {SECTION_TITLES[activeSection]}
+              </div>
+              <div className="text-[10.5px] text-slate-300 md:hidden truncate">
+                {meta?.schoolProfile.schoolName || 'SisKeu Musanga'} · {ROLE_LABELS[user.role]}
+              </div>
+            </div>
           </div>
 
           <div className="hidden sm:flex items-center gap-2 text-xs text-slate-300 whitespace-nowrap shrink-0">
@@ -180,29 +196,31 @@ export default function App() {
             <span>{ROLE_LABELS[user.role]}</span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <PWAInstallButton variant="header" />
             <button
               type="button"
               onClick={() => setShowBgModal(true)}
               aria-label="Ubah Background Dashboard"
               title="Ubah warna atau gambar background dashboard"
-              className="px-3 py-1.5 text-xs font-medium text-cyan-200 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/25 rounded-xl flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-cyan-200 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/25 rounded-xl flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <Palette className="w-3.5 h-3.5" />
-              Tampilan
+              <span className="hidden sm:inline">Tampilan</span>
             </button>
             <button
               type="button"
               onClick={handleLogout}
-              className="px-3.5 py-1.5 text-xs font-medium text-slate-100 bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 rounded-xl flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              aria-label="Keluar"
+              className="px-2.5 sm:px-3.5 py-1.5 text-xs font-medium text-slate-100 bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 rounded-xl flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              Keluar
+              <span className="hidden sm:inline">Keluar</span>
             </button>
           </div>
         </header>
 
-        <main className="flex-1 p-6 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-3.5 pb-24 md:p-6 md:pb-6 max-w-7xl w-full mx-auto">
           {activeSection === 'dashboard' && (
             <DashboardView
               user={user}
@@ -279,6 +297,19 @@ export default function App() {
           )}
         </main>
       </div>
+
+      <AndroidNavigation
+        user={user}
+        schoolName={meta?.schoolProfile.schoolName || ''}
+        logoData={meta?.schoolProfile.logoData || '/assets/logo-sekolah.png'}
+        activeYear={activeYear}
+        activeSection={activeSection}
+        onSelect={(sec) => setActiveSection(sec)}
+        onOpenBackground={() => setShowBgModal(true)}
+        onLogout={handleLogout}
+      />
+
+      <OfflineIndicator />
 
       {showBgModal && (
         <BackgroundSettingsModal

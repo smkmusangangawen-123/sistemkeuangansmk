@@ -13,21 +13,9 @@ import {
 } from 'lucide-react';
 import { ROLE_LABELS, type UserAccount } from '../types/finance';
 import { getAllowedExpenseScopes } from '../utils/financeRules';
+import type { NavSection } from '../utils/mobileNav';
 
-export type NavSection =
-  | 'dashboard'
-  | 'ppdb'
-  | 'spp_1'
-  | 'spp_2'
-  | 'pengembangan'
-  | 'expenses'
-  | 'import'
-  | 'report_ppdb'
-  | 'report_spp_1'
-  | 'report_spp_2'
-  | 'report_pengembangan'
-  | 'reports'
-  | 'admin';
+export type { NavSection };
 
 interface SidebarProps {
   user: UserAccount;
@@ -141,7 +129,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   return (
-    <aside className="relative z-10 w-full md:w-64 shrink-0 bg-white/[0.04] backdrop-blur-xl border-b md:border-b-0 md:border-r border-white/10 flex flex-col justify-between no-print">
+    <aside className="hidden md:flex relative z-10 w-full md:w-64 shrink-0 bg-white/[0.04] backdrop-blur-xl border-b md:border-b-0 md:border-r border-white/10 flex-col justify-between no-print">
       <div className="p-4">
         <div className="px-2 py-2.5 mb-4 border-b border-white/10">
           <div className="flex items-center gap-2.5 text-white font-semibold text-sm truncate">

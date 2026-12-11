@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff, Loader2, Lock, Shield, User } from 'lucide-react';
 import { apiRequest, setAuthToken } from '../lib/api';
 import type { UserAccount } from '../types/finance';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface LoginViewProps {
   onLoginSuccess: (user: UserAccount) => void;
@@ -358,6 +359,8 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
                 <span>Masuk ke Sistem</span>
               )}
             </button>
+
+            <PWAInstallButton variant="login" />
           </form>
         </section>
       </main>

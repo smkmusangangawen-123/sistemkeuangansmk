@@ -727,6 +727,17 @@ body:has(.lamp-scene) {
   border-color: rgba(8, 145, 178, 0.65);
 }
 
+[data-theme='light'] .android-bottom-nav,
+[data-theme='light'] .android-sheet-surface {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='light'] .android-item-card {
+  background-color: rgba(248, 250, 252, 0.9);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
 @media print {
   body {
     background: #ffffff !important;
