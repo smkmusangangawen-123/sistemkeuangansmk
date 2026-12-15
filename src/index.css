@@ -595,6 +595,14 @@ body:has(.lamp-scene) {
 [data-theme='light'] :is(.text-white):not(
     .btn-gradient,
     .btn-gradient *,
+    .admin-header,
+    .admin-header *,
+    .admin-sidebar,
+    .admin-sidebar *,
+    .kpi-tile,
+    .kpi-tile *,
+    .admin-calendar,
+    .admin-calendar *,
     .bg-slate-900,
     .bg-slate-900 *,
     .bg-rose-600,
@@ -611,23 +619,71 @@ body:has(.lamp-scene) {
   color: #0f172a;
 }
 
-[data-theme='light'] :is(.text-slate-100):not(.print-only-area, .print-only-area *, .btn-gradient, .btn-gradient *) {
+[data-theme='light'] :is(.text-slate-100):not(
+    .print-only-area,
+    .print-only-area *,
+    .btn-gradient,
+    .btn-gradient *,
+    .admin-header,
+    .admin-header *,
+    .admin-sidebar,
+    .admin-sidebar *,
+    .kpi-tile,
+    .kpi-tile *,
+    .admin-calendar,
+    .admin-calendar *
+  ) {
   color: #0f172a;
 }
 
-[data-theme='light'] :is(.text-slate-200):not(.print-only-area, .print-only-area *, .btn-gradient, .btn-gradient *) {
+[data-theme='light'] :is(.text-slate-200):not(
+    .print-only-area,
+    .print-only-area *,
+    .btn-gradient,
+    .btn-gradient *,
+    .admin-header,
+    .admin-header *,
+    .admin-sidebar,
+    .admin-sidebar *,
+    .kpi-tile,
+    .kpi-tile *,
+    .admin-calendar,
+    .admin-calendar *
+  ) {
   color: #1e293b;
 }
 
-[data-theme='light'] :is(.text-slate-300):not(.print-only-area, .print-only-area *) {
+[data-theme='light'] :is(.text-slate-300):not(
+    .print-only-area,
+    .print-only-area *,
+    .admin-header,
+    .admin-header *,
+    .admin-sidebar,
+    .admin-sidebar *,
+    .kpi-tile,
+    .kpi-tile *,
+    .admin-calendar,
+    .admin-calendar *
+  ) {
   color: #475569;
 }
 
-[data-theme='light'] :is(.text-slate-400):not(.print-only-area, .print-only-area *) {
+[data-theme='light'] :is(.text-slate-400):not(
+    .print-only-area,
+    .print-only-area *,
+    .admin-header,
+    .admin-header *,
+    .admin-sidebar,
+    .admin-sidebar *,
+    .kpi-tile,
+    .kpi-tile *,
+    .admin-calendar,
+    .admin-calendar *
+  ) {
   color: #64748b;
 }
 
-[data-theme='light'] .hover\:text-white:hover:not(.btn-gradient) {
+[data-theme='light'] .hover\:text-white:hover:not(.btn-gradient, .admin-header *, .admin-sidebar *) {
   color: #0f172a;
 }
 
@@ -635,45 +691,75 @@ body:has(.lamp-scene) {
   color: #94a3b8;
 }
 
-[data-theme='light'] :is(.text-emerald-400, .text-emerald-300, .text-emerald-200):not(.print-only-area *) {
+[data-theme='light'] :is(.text-emerald-400, .text-emerald-300, .text-emerald-200):not(
+    .print-only-area *,
+    .kpi-tile *,
+    .admin-calendar *,
+    .admin-header *,
+    .admin-sidebar *
+  ) {
   color: #047857;
 }
 
-[data-theme='light'] :is(.text-rose-400, .text-rose-300, .text-rose-200):not(.print-only-area *) {
+[data-theme='light'] :is(.text-rose-400, .text-rose-300, .text-rose-200):not(
+    .print-only-area *,
+    .kpi-tile *,
+    .admin-calendar *,
+    .admin-header *,
+    .admin-sidebar *
+  ) {
   color: #be123c;
 }
 
-[data-theme='light'] :is(.text-amber-400, .text-amber-300, .text-amber-200):not(.print-only-area *) {
+[data-theme='light'] :is(.text-amber-400, .text-amber-300, .text-amber-200):not(
+    .print-only-area *,
+    .kpi-tile *,
+    .admin-calendar *,
+    .admin-header *,
+    .admin-sidebar *
+  ) {
   color: #b45309;
 }
 
-[data-theme='light'] :is(.text-blue-400, .text-blue-300, .text-blue-200):not(.print-only-area *) {
+[data-theme='light'] :is(.text-blue-400, .text-blue-300, .text-blue-200):not(
+    .print-only-area *,
+    .kpi-tile *,
+    .admin-calendar *,
+    .admin-header *,
+    .admin-sidebar *
+  ) {
   color: #1d4ed8;
 }
 
-[data-theme='light'] :is(.text-cyan-400, .text-cyan-300, .text-cyan-200):not(.print-only-area *) {
+[data-theme='light'] :is(.text-cyan-400, .text-cyan-300, .text-cyan-200):not(
+    .print-only-area *,
+    .kpi-tile *,
+    .admin-calendar *,
+    .admin-header *,
+    .admin-sidebar *
+  ) {
   color: #0e7490;
 }
 
-[data-theme='light'] :is(.hover\:text-rose-200:hover, .hover\:text-rose-300:hover) {
+[data-theme='light'] :is(.hover\:text-rose-200:hover, .hover\:text-rose-300:hover):not(.admin-sidebar *) {
   color: #9f1239;
 }
 
-[data-theme='light'] :is(.hover\:text-blue-200:hover, .hover\:text-blue-300:hover) {
+[data-theme='light'] :is(.hover\:text-blue-200:hover, .hover\:text-blue-300:hover):not(.admin-sidebar *) {
   color: #1e40af;
 }
 
-[data-theme='light'] .hover\:text-cyan-300:hover {
+[data-theme='light'] .hover\:text-cyan-300:hover:not(.admin-sidebar *) {
   color: #0e7490;
 }
 
 [data-theme='light'] :is(.bg-white\/\[0\.03\], .bg-white\/\[0\.04\]) {
-  background-color: rgba(255, 255, 255, 0.72);
+  background-color: rgba(255, 255, 255, 0.88);
 }
 
 [data-theme='light'] :is(.bg-white\/\[0\.05\], .bg-white\/\[0\.06\], .bg-white\/\[0\.08\], .bg-white\/\[0\.1\], .bg-white\/\[0\.15\]) {
-  background-color: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 4px 18px -4px rgba(15, 23, 42, 0.06);
+  background-color: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
 }
 
 [data-theme='light'] :is(
@@ -682,7 +768,7 @@ body:has(.lamp-scene) {
     .hover\:bg-white\/\[0\.08\]:hover,
     .hover\:bg-white\/\[0\.12\]:hover,
     .hover\:bg-white\/10:hover
-  ) {
+  ):not(.admin-header *, .admin-sidebar *, .kpi-tile *, .admin-calendar *) {
   background-color: rgba(15, 23, 42, 0.06);
 }
 
@@ -693,7 +779,7 @@ body:has(.lamp-scene) {
     .border-white\/20,
     .border-white\/25,
     .border-white\/30
-  ):not(.print-only-area, .print-only-area *) {
+  ):not(.print-only-area, .print-only-area *, .admin-header, .admin-header *, .admin-sidebar, .admin-sidebar *, .kpi-tile, .kpi-tile *, .admin-calendar, .admin-calendar *) {
   border-color: rgba(15, 23, 42, 0.12);
 }
 
@@ -701,16 +787,16 @@ body:has(.lamp-scene) {
   border-color: rgba(15, 23, 42, 0.09);
 }
 
-[data-theme='light'] :is(.bg-\[\#131c31\]\/95, .bg-\[\#0f172a\]) {
-  background-color: rgba(255, 255, 255, 0.96);
+[data-theme='light'] :is(.bg-\[\#131c31\]\/95, .bg-\[\#0f172a\]):not(.admin-sidebar, .admin-header) {
+  background-color: rgba(255, 255, 255, 0.97);
   box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.2);
 }
 
 [data-theme='light'] :is(.bg-\[\#090e1a\]\/75, .bg-slate-950\/80) {
-  background-color: rgba(15, 23, 42, 0.32);
+  background-color: rgba(15, 23, 42, 0.35);
 }
 
-[data-theme='light'] .bg-slate-900\/60 {
+[data-theme='light'] .bg-slate-900\/60:not(.admin-sidebar, .admin-header) {
   background-color: rgba(255, 255, 255, 0.92);
 }
 
@@ -729,12 +815,12 @@ body:has(.lamp-scene) {
 
 [data-theme='light'] .android-bottom-nav,
 [data-theme='light'] .android-sheet-surface {
-  background-color: rgba(255, 255, 255, 0.96);
+  background-color: rgba(255, 255, 255, 0.97);
   border-color: rgba(15, 23, 42, 0.12);
 }
 
 [data-theme='light'] .android-item-card {
-  background-color: rgba(248, 250, 252, 0.9);
+  background-color: rgba(248, 250, 252, 0.95);
   border-color: rgba(15, 23, 42, 0.1);
 }
 

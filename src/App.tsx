@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LogOut, Palette } from 'lucide-react';
+import { LogOut, Menu, Palette } from 'lucide-react';
 import { AdminView } from './components/AdminView';
 import { AndroidNavigation } from './components/AndroidNavigation';
 import {
@@ -35,7 +35,7 @@ interface MetaResponse {
 }
 
 const SECTION_TITLES: Record<NavSection, string> = {
-  dashboard: 'Ringkasan Keuangan',
+  dashboard: 'Dashboard',
   ppdb: 'PPDB & Seragam',
   spp_1: 'SPP Kampus 1',
   spp_2: 'SPP Kampus 2',
@@ -55,6 +55,7 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
   const [meta, setMeta] = useState<MetaResponse | null>(null);
   const [showBgModal, setShowBgModal] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [previewBg, setPreviewBg] = useState<DashboardBackgroundConfig | null | undefined>(
     undefined
   );
@@ -98,19 +99,30 @@ export default function App() {
   }
 
   const activeYear = meta?.academicYears.find((y) => y.isActive)?.name || '2026/2027';
-  const effectiveBg = resolveDashboardBackgroundStyle(
-    previewBg !== undefined ? previewBg : user.dashboardBackground
-  );
+  const activeBgConfig = previewBg !== undefined ? previewBg : user.dashboardBackground;
+  const isAdminClassic = !activeBgConfig;
+  const effectiveBg = isAdminClassic
+    ? {
+        containerBackground: '#ecf0f5',
+        showOrbs: false,
+        imageUrl: null,
+        overlayOpacity: 0,
+        isLight: true,
+      }
+    : resolveDashboardBackgroundStyle(activeBgConfig);
+
+  const logoSrc = meta?.schoolProfile.logoData || '/assets/logo-sekolah.png';
+  const schoolName = meta?.schoolProfile.schoolName || '';
 
   return (
     <div
       data-theme={effectiveBg.isLight ? 'light' : 'dark'}
-      className={`min-h-screen flex flex-col md:flex-row relative overflow-x-hidden transition-[background,color] duration-500 ${
+      className={`min-h-screen flex flex-col relative overflow-x-hidden transition-[background,color] duration-300 ${
         effectiveBg.isLight ? 'text-slate-800' : 'text-slate-100'
       }`}
       style={{ background: effectiveBg.containerBackground }}
     >
-      {/* Custom Background Image + Dimmer Overlay (per-user dashboard preference) */}
+      {/* Custom Background Image + Dimmer Overlay (when user picks custom image) */}
       {effectiveBg.imageUrl && (
         <>
           <div
@@ -126,7 +138,7 @@ export default function App() {
         </>
       )}
 
-      {/* Subtle Ambient Background Orbs matching theme brightness */}
+      {/* Subtle Ambient Background Orbs when user selects dark/soft presets */}
       {effectiveBg.showOrbs && (
         <div
           className={`fixed inset-0 z-0 overflow-hidden pointer-events-none no-print ${
@@ -161,66 +173,117 @@ export default function App() {
         </div>
       )}
 
-      <Sidebar
-        user={user}
-        schoolName={meta?.schoolProfile.schoolName || ''}
-        logoData={meta?.schoolProfile.logoData || '/assets/logo-sekolah.png'}
-        activeSection={activeSection}
-        onSelect={(sec) => setActiveSection(sec)}
-      />
+      {/* Full-Width Admin Header Bar (matching reference steel-blue header) */}
+      <header className="admin-header sticky top-0 z-30 flex items-stretch h-13 bg-[#3c8dbc] text-white shadow-xs no-print">
+        {/* Desktop Brand Block aligned with Sidebar width */}
+        <div
+          className={`hidden md:flex items-center gap-2.5 px-4 bg-[#367fa9] shrink-0 transition-[width] duration-200 ${
+            sidebarCollapsed ? 'w-16 justify-center px-2' : 'w-64'
+          }`}
+        >
+          <img
+            src={logoSrc}
+            alt="Logo SisKeu Musanga"
+            referrerPolicy="no-referrer"
+            className="w-7 h-7 rounded-full object-contain shrink-0 bg-white/95 p-0.5"
+          />
+          {!sidebarCollapsed && (
+            <span className="text-[15px] font-bold tracking-tight text-white whitespace-nowrap truncate">
+              SisKeu Musanga
+            </span>
+          )}
+        </div>
 
-      <div className="relative z-10 flex-1 flex flex-col min-w-0">
-        {/* Top Bar Contract: Android App Bar on mobile, 3 clean zones on desktop */}
-        <header className="sticky top-0 z-30 md:static bg-white/[0.04] backdrop-blur-xl border-b border-white/10 px-4 py-3 md:px-6 md:py-3.5 flex items-center justify-between gap-3 md:gap-8 no-print">
-          <div className="flex items-center gap-2.5 min-w-0">
+        {/* Main Header Bar */}
+        <div className="flex-1 px-3.5 md:px-5 flex items-center justify-between gap-3 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
+            {/* Desktop Sidebar Collapse Toggle */}
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed((c) => !c)}
+              aria-label={sidebarCollapsed ? 'Perluas Menu Samping' : 'Perkecil Menu Samping'}
+              title={sidebarCollapsed ? 'Perluas Menu' : 'Perkecil Menu'}
+              className="hidden md:flex p-2 rounded-md text-white hover:bg-[#367fa9] transition-colors cursor-pointer shrink-0"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+
+            {/* Mobile Logo + Active Title */}
             <img
-              src={meta?.schoolProfile.logoData || '/assets/logo-sekolah.png'}
+              src={logoSrc}
               alt="Logo SisKeu Musanga"
               referrerPolicy="no-referrer"
-              className="w-7 h-7 rounded-full object-contain shrink-0 md:hidden bg-slate-900/60 border border-cyan-400/25 p-0.5"
+              className="w-7 h-7 rounded-full object-contain shrink-0 md:hidden bg-white/95 p-0.5"
             />
-            <div className="min-w-0">
-              <div className="text-sm font-semibold text-white whitespace-nowrap truncate">
-                <span className="hidden md:inline">SisKeu Musanga / </span>
+            <div className="min-w-0 md:hidden">
+              <div className="text-sm font-bold text-white whitespace-nowrap truncate">
                 {SECTION_TITLES[activeSection]}
               </div>
-              <div className="text-[10.5px] text-slate-300 md:hidden truncate">
-                {meta?.schoolProfile.schoolName || 'SisKeu Musanga'} · {ROLE_LABELS[user.role]}
+              <div className="text-[10.5px] text-white/80 truncate">
+                {schoolName || 'SisKeu Musanga'} · {ROLE_LABELS[user.role]}
               </div>
             </div>
-          </div>
 
-          <div className="hidden sm:flex items-center gap-2 text-xs text-slate-300 whitespace-nowrap shrink-0">
-            <span>TA {activeYear}</span>
-            <span aria-hidden="true">·</span>
-            <span>{ROLE_LABELS[user.role]}</span>
+            {/* Desktop Section Breadcrumb */}
+            <div className="hidden md:flex items-center gap-2 text-xs text-white/90 whitespace-nowrap truncate">
+              <span className="font-medium text-white">{SECTION_TITLES[activeSection]}</span>
+              <span aria-hidden="true" className="text-white/50">
+                ·
+              </span>
+              <span className="text-white/80">TA {activeYear}</span>
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <PWAInstallButton variant="header" />
+
             <button
               type="button"
               onClick={() => setShowBgModal(true)}
               aria-label="Ubah Background Dashboard"
-              title="Ubah warna atau gambar background dashboard"
-              className="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-cyan-200 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/25 rounded-xl flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              title="Ubah warna atau gambar tampilan"
+              className="px-2.5 sm:px-3 py-1.5 text-xs font-medium text-white bg-white/10 hover:bg-white/20 rounded-md flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <Palette className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Tampilan</span>
             </button>
+
+            <div className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/10 text-xs text-white whitespace-nowrap shrink-0">
+              <span className="font-semibold truncate max-w-[140px]">{user.name}</span>
+              <span aria-hidden="true" className="text-white/50">
+                -
+              </span>
+              <span className="text-white/85">{ROLE_LABELS[user.role]}</span>
+            </div>
+
             <button
               type="button"
               onClick={handleLogout}
               aria-label="Keluar"
-              className="px-2.5 sm:px-3.5 py-1.5 text-xs font-medium text-slate-100 bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 rounded-xl flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold text-white bg-[#367fa9] hover:bg-[#2c6a8e] rounded-md flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Keluar</span>
+              <span className="hidden sm:inline">Logout</span>
             </button>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <main className="flex-1 p-3.5 pb-24 md:p-6 md:pb-6 max-w-7xl w-full mx-auto">
+      {/* Body Split: Dark Charcoal Sidebar + Light Workspace */}
+      <div className="relative z-10 flex-1 flex min-w-0">
+        <Sidebar
+          user={user}
+          schoolName={schoolName}
+          logoData={logoSrc}
+          activeYear={activeYear}
+          activeSection={activeSection}
+          collapsed={sidebarCollapsed}
+          onSelect={(sec) => setActiveSection(sec)}
+          onOpenBackground={() => setShowBgModal(true)}
+          onLogout={handleLogout}
+        />
+
+        <main className="flex-1 p-3.5 pb-24 md:p-6 md:pb-8 max-w-7xl w-full mx-auto min-w-0">
           {activeSection === 'dashboard' && (
             <DashboardView
               user={user}
@@ -300,8 +363,8 @@ export default function App() {
 
       <AndroidNavigation
         user={user}
-        schoolName={meta?.schoolProfile.schoolName || ''}
-        logoData={meta?.schoolProfile.logoData || '/assets/logo-sekolah.png'}
+        schoolName={schoolName}
+        logoData={logoSrc}
         activeYear={activeYear}
         activeSection={activeSection}
         onSelect={(sec) => setActiveSection(sec)}
