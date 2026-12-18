@@ -10,6 +10,7 @@ import {
   findDuplicateStudentNisns,
   getAllowedExpenseScopes,
   numberToIndonesianWords,
+  parsePpdbInstallmentsFromNote,
   resolveBillOverwriteScopes,
   resolveEffectivePermissions,
   validateBillImportRows,
@@ -196,6 +197,22 @@ test('validatePpdbOrderImportRows validates NISN, uniform name, size, quantity, 
   assert.equal(result.valid[0].scholarshipAmount, 100000);
   assert.equal(result.errors.length, 1);
   assert.equal(result.errors[0].field, 'jumlah');
+
+  const parsedNote = parsePpdbInstallmentsFromNote(
+    'Angsuran 1: Rp600.000, Angsuran 2: Rp600.000, Angsuran 3: Rp225.000'
+  );
+  assert.deepEqual(parsedNote.installments, [
+    { label: 'Angsuran 1', amount: 600000 },
+    { label: 'Angsuran 2', amount: 600000 },
+    { label: 'Angsuran 3', amount: 225000 },
+  ]);
+  assert.equal(parsedNote.adjustmentAmount, 0);
+
+  const parsedAdj = parsePpdbInstallmentsFromNote(
+    'Angsuran 1: Rp965.000 (Keterangan file sumber: LUNAS; selisih potongan/penyesuaian Rp460.000)'
+  );
+  assert.deepEqual(parsedAdj.installments, [{ label: 'Angsuran 1', amount: 965000 }]);
+  assert.equal(parsedAdj.adjustmentAmount, 460000);
 });
 
 test('canManageAdminBills strictly allows only super_admin and resolveBillOverwriteScopes isolates Bendahara uploads', () => {

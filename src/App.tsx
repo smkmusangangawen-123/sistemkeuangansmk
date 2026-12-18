@@ -303,7 +303,7 @@ export default function App() {
             <PengembanganView classes={meta?.classes || []} isAdmin={user.role === 'super_admin'} />
           )}
           {activeSection === 'expenses' && <ExpensesView user={user} />}
-          {activeSection === 'import' && <ImportView user={user} />}
+          {activeSection === 'import' && <ImportView user={user} onRefreshMeta={loadMeta} />}
           {activeSection === 'report_ppdb' && (
             <ReportsView
               key="report_ppdb"

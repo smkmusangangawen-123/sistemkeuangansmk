@@ -731,7 +731,7 @@ body:has(.lamp-scene) {
   color: #1d4ed8;
 }
 
-[data-theme='light'] :is(.text-cyan-400, .text-cyan-300, .text-cyan-200):not(
+[data-theme='light'] :is(.text-cyan-400, .text-cyan-300, .text-cyan-200, .text-cyan-100):not(
     .print-only-area *,
     .kpi-tile *,
     .admin-calendar *,
@@ -822,6 +822,16 @@ body:has(.lamp-scene) {
 [data-theme='light'] .android-item-card {
   background-color: rgba(248, 250, 252, 0.95);
   border-color: rgba(15, 23, 42, 0.1);
+}
+
+[data-theme='light'] input[type='file']::file-selector-button {
+  background-color: #e2e8f0;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+[data-theme='light'] input[type='file']::file-selector-button:hover {
+  background-color: #cbd5e1;
 }
 
 @media print {

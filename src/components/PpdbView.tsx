@@ -3,6 +3,7 @@ import {
   Check,
   Download,
   FileSpreadsheet,
+  Layers,
   Pencil,
   Plus,
   Receipt,
@@ -19,6 +20,7 @@ import type {
   UniformItem,
 } from '../types/finance';
 import { calculatePpdbTotals, formatRupiah, type RowValidationError } from '../utils/financeRules';
+import { GlobalUniformBulkModal } from './GlobalUniformBulkModal';
 
 interface PpdbViewProps {
   isAdmin?: boolean;
@@ -60,6 +62,7 @@ export const PpdbView: React.FC<PpdbViewProps> = ({ isAdmin = false }) => {
 
   // Excel Import/Export State
   const [showOrderExcel, setShowOrderExcel] = useState(false);
+  const [showGlobalBulkModal, setShowGlobalBulkModal] = useState(false);
   const [orderImportFile, setOrderImportFile] = useState<File | null>(null);
   const [importingKind, setImportingKind] = useState<'catalog' | 'orders' | null>(null);
   const [importErrors, setImportErrors] = useState<RowValidationError[]>([]);
@@ -361,7 +364,7 @@ export const PpdbView: React.FC<PpdbViewProps> = ({ isAdmin = false }) => {
             Kelola pesanan paket seragam siswa baru beserta ukuran dan potongan beasiswa PPDB.
           </p>
         </div>
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setShowCatalog((v) => !v)}
@@ -377,6 +380,14 @@ export const PpdbView: React.FC<PpdbViewProps> = ({ isAdmin = false }) => {
           >
             <FileSpreadsheet className="w-3.5 h-3.5 inline mr-1.5 -mt-0.5" />
             Export / Import Pesanan
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowGlobalBulkModal(true)}
+            className="px-3 py-2 text-xs font-semibold text-cyan-200 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 rounded-xl whitespace-nowrap transition-colors cursor-pointer"
+          >
+            <Layers className="w-3.5 h-3.5 inline mr-1.5 -mt-0.5" />
+            Input Masal Seragam Global
           </button>
           <button
             type="button"
@@ -427,10 +438,10 @@ export const PpdbView: React.FC<PpdbViewProps> = ({ isAdmin = false }) => {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h3 className="text-sm font-semibold text-white">
-                Export &amp; Import Pesanan Seragam PPDB (Excel .xlsx)
+                Export &amp; Import Pesanan Seragam PPDB (Excel / CSV)
               </h3>
               <p className="text-xs text-slate-300 mt-0.5">
-                Kolom wajib: <span className="font-mono text-blue-300">nisn, nama_seragam, ukuran, jumlah</span> (opsional: <span className="font-mono text-slate-300">nama_beasiswa, nominal_beasiswa</span>).
+                Mendukung format rinci (<span className="font-mono text-blue-300">nisn, nama_seragam, ukuran, jumlah</span>) maupun format global (<span className="font-mono text-cyan-300">nama_siswa, total_pesanan, angsuran, sisa_tagihan</span>).
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -447,12 +458,22 @@ export const PpdbView: React.FC<PpdbViewProps> = ({ isAdmin = false }) => {
               <button
                 type="button"
                 onClick={() =>
+                  downloadAuthorizedFile('/api/ppdb/orders/global-template', 'Template_Seragam_Global.xlsx')
+                }
+                className="px-3 py-1.5 text-xs font-medium text-cyan-200 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 rounded-xl flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Template Global (.xlsx)
+              </button>
+              <button
+                type="button"
+                onClick={() =>
                   downloadAuthorizedFile('/api/ppdb/orders/template', 'Template_Pesanan_Seragam.xlsx')
                 }
                 className="px-3 py-1.5 text-xs font-medium text-slate-100 bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 rounded-xl flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                Template Excel
+                Template Rinci
               </button>
             </div>
           </div>
@@ -460,7 +481,7 @@ export const PpdbView: React.FC<PpdbViewProps> = ({ isAdmin = false }) => {
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-3 border-t border-white/10">
             <input
               type="file"
-              accept=".xlsx,.xls"
+              accept=".xlsx,.xls,.csv"
               aria-label="Upload File Excel Pesanan Seragam"
               onChange={(e) => setOrderImportFile(e.target.files?.[0] || null)}
               className="block flex-1 text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border file:border-white/15 file:text-xs file:font-semibold file:bg-white/[0.08] file:text-white hover:file:bg-white/[0.15]"
@@ -1071,6 +1092,17 @@ export const PpdbView: React.FC<PpdbViewProps> = ({ isAdmin = false }) => {
           </div>
         </div>
       )}
+      <GlobalUniformBulkModal
+        open={showGlobalBulkModal}
+        students={students}
+        existingOrders={orders}
+        onClose={() => setShowGlobalBulkModal(false)}
+        onSaved={(msg) => {
+          setNotice(msg);
+          setError('');
+          loadAll();
+        }}
+      />
     </div>
   );
 };

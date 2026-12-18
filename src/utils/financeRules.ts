@@ -468,12 +468,56 @@ export const REQUIRED_PPDB_ORDER_HEADERS = [
 
 export interface ValidatedPpdbOrderImportRow {
   nisn: string;
+  studentName: string;
+  className: string;
+  campus: CampusNumber | null;
   uniformName: string;
   size: string;
   quantity: number;
+  unitPriceOverride: number | null;
   scholarshipName: string;
   scholarshipAmount: number;
   notes: string;
+  declaredStatus: string;
+  installments: { label: string; amount: number }[];
+  adjustmentAmount: number;
+}
+
+export function parsePpdbInstallmentsFromNote(notes: string): {
+  installments: { label: string; amount: number }[];
+  adjustmentAmount: number;
+} {
+  const clean = String(notes || '').trim();
+  if (!clean) {
+    return { installments: [], adjustmentAmount: 0 };
+  }
+
+  const installments: { label: string; amount: number }[] = [];
+  const regex = /Angsuran\s*(\d*)\s*:\s*Rp\.?\s*([\d.,]+)/gi;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(clean)) !== null) {
+    const numStr = (match[1] || '').trim();
+    const rawDigits = match[2].replace(/,00$/, '').replace(/[.\s,]/g, '');
+    const amt = Number.parseInt(rawDigits, 10);
+    if (Number.isFinite(amt) && amt > 0) {
+      installments.push({
+        label: numStr ? `Angsuran ${numStr}` : `Angsuran ${installments.length + 1}`,
+        amount: amt,
+      });
+    }
+  }
+
+  let adjustmentAmount = 0;
+  const adjMatch = clean.match(/selisih\s+potongan\/penyesuaian\s+Rp\.?\s*([\d.,]+)/i);
+  if (adjMatch && adjMatch[1]) {
+    const rawAdj = adjMatch[1].replace(/,00$/, '').replace(/[.\s,]/g, '');
+    const parsedAdj = Number.parseInt(rawAdj, 10);
+    if (Number.isFinite(parsedAdj) && parsedAdj > 0) {
+      adjustmentAmount = parsedAdj;
+    }
+  }
+
+  return { installments, adjustmentAmount };
 }
 
 export function validatePpdbOrderImportRows(
@@ -490,14 +534,30 @@ export function validatePpdbOrderImportRows(
     }
 
     const nisn = normalized.nisn || '';
+    const studentName = normalized.nama_siswa || normalized.nama_lengkap || normalized.nama || '';
+    const className = normalized.kelas || '';
+    const campusRaw = normalized.kampus ? Number(normalized.kampus) : null;
+    const campus: CampusNumber | null =
+      campusRaw === 1 ? 1 : campusRaw === 2 ? 2 : null;
+
     const uniformName = normalized.nama_seragam || '';
-    const size = normalized.ukuran || '';
+    const size = normalized.ukuran || 'All Size';
     const qty = Number(String(normalized.jumlah || '').replace(/[^\d.-]/g, ''));
+    const unitPriceRaw = normalized.harga_satuan
+      ? Number(String(normalized.harga_satuan).replace(/[^\d.-]/g, ''))
+      : null;
+    const unitPriceOverride =
+      unitPriceRaw !== null && Number.isFinite(unitPriceRaw) && unitPriceRaw > 0
+        ? Math.round(unitPriceRaw)
+        : null;
+
     const scholarshipName = normalized.nama_beasiswa || '';
     const scholarshipRaw = normalized.nominal_beasiswa
       ? Number(String(normalized.nominal_beasiswa).replace(/[^\d.-]/g, ''))
       : 0;
     const notes = normalized.catatan || '';
+    const declaredStatus = (normalized.status || '').toLowerCase();
+    const parsedNote = parsePpdbInstallmentsFromNote(notes);
 
     if (!nisn || !/^\d{6,15}$/.test(nisn)) {
       errors.push({
@@ -542,12 +602,19 @@ export function validatePpdbOrderImportRows(
 
     valid.push({
       nisn,
+      studentName,
+      className,
+      campus,
       uniformName,
       size,
       quantity: qty,
+      unitPriceOverride,
       scholarshipName,
       scholarshipAmount: Math.round(scholarshipRaw),
       notes,
+      declaredStatus,
+      installments: parsedNote.installments,
+      adjustmentAmount: parsedNote.adjustmentAmount,
     });
   });
 

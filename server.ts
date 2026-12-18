@@ -43,7 +43,9 @@ import {
 } from './server/db';
 import { isVercelRuntime } from './server/runtimeConfig';
 import {
+  buildBillTemplate2Buffer,
   buildBillTemplateBuffer,
+  buildGlobalUniformTemplateBuffer,
   buildPpdbOrderTemplateBuffer,
   buildStudentTemplateBuffer,
   buildUniformCatalogTemplateBuffer,
@@ -51,9 +53,12 @@ import {
   exportStudentsBuffer,
   exportUniformCatalogBuffer,
   importBillsFromBuffer,
+  importBillsTemplate2FromBuffer,
+  importGlobalUniformOrdersFromBuffer,
   importPpdbOrdersFromBuffer,
   importStudentsFromBuffer,
   importUniformCatalogFromBuffer,
+  saveGlobalUniformOrders,
 } from './server/excel';
 import {
   generateReportDocxBuffer,
@@ -1806,6 +1811,58 @@ app.post(
 );
 
 app.get(
+  '/api/ppdb/orders/global-template',
+  requireAuth,
+  requirePermission('module_ppdb'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const campusParam = parsePositiveInt(req.query.campus);
+    const buf = await buildGlobalUniformTemplateBuffer({
+      campus: campusParam === 1 || campusParam === 2 ? campusParam : null,
+    });
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="Template_Seragam_Global.xlsx"');
+    res.send(buf);
+  })
+);
+
+app.post(
+  '/api/ppdb/orders/global-import',
+  requireAuth,
+  requirePermission('module_ppdb'),
+  upload.single('file'),
+  asyncHandler(async (req: Request, res: Response) => {
+    if (!req.file) {
+      res.status(400).json({ error: 'Silakan pilih file Excel (.xlsx) atau CSV untuk diunggah.' });
+      return;
+    }
+    const campusParam = parsePositiveInt(req.body?.defaultCampus);
+    const result = await importGlobalUniformOrdersFromBuffer(req.file.buffer, req.user!, {
+      defaultCampus: campusParam === 2 ? 2 : 1,
+    });
+    res.status(result.ok ? 200 : 422).json(result);
+  })
+);
+
+app.post(
+  '/api/ppdb/orders/global-bulk',
+  requireAuth,
+  requirePermission('module_ppdb'),
+  asyncHandler(async (req: Request, res: Response) => {
+    const rows = Array.isArray(req.body?.rows) ? req.body.rows : [];
+    const defaultCampusRaw = parsePositiveInt(req.body?.defaultCampus);
+    const defaultCampus: 1 | 2 = defaultCampusRaw === 2 ? 2 : 1;
+    const defaultClassName = String(req.body?.defaultClassName || '').trim() || undefined;
+
+    const result = await saveGlobalUniformOrders(rows, req.user!, {
+      defaultCampus,
+      defaultClassName,
+      sourceLabel: 'Input Masal Seragam Global (Tabel UI)',
+    });
+    res.status(result.ok ? 200 : 422).json(result);
+  })
+);
+
+app.get(
   '/api/ppdb/orders',
   requireAuth,
   requirePermission('module_ppdb'),
@@ -2565,6 +2622,34 @@ app.get(
       res.send(buf);
       return;
     }
+    if (type === 'bills_v2') {
+      const billTypeParam = String(req.query.billType || '').trim().toLowerCase();
+      const campusParam = parsePositiveInt(req.query.campus);
+      const buf = await buildBillTemplate2Buffer(req.user!, {
+        billType:
+          billTypeParam === 'spp' || billTypeParam === 'pengembangan' || billTypeParam === 'ppdb_global'
+            ? billTypeParam
+            : undefined,
+        title: String(req.query.title || '').trim() || undefined,
+        billingYear: parsePositiveInt(req.query.billingYear) || undefined,
+        billingMonth: parsePositiveInt(req.query.billingMonth),
+        campus: campusParam === 1 || campusParam === 2 ? campusParam : null,
+      });
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', 'attachment; filename="Template_Tagihan_Ke2_Per_Kelas.xlsx"');
+      res.send(buf);
+      return;
+    }
+    if (type === 'ppdb_global') {
+      const campusParam = parsePositiveInt(req.query.campus);
+      const buf = await buildGlobalUniformTemplateBuffer({
+        campus: campusParam === 1 || campusParam === 2 ? campusParam : null,
+      });
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', 'attachment; filename="Template_Seragam_Global.xlsx"');
+      res.send(buf);
+      return;
+    }
     if (type === 'uniform_catalog') {
       const buf = buildUniformCatalogTemplateBuffer();
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -2619,6 +2704,57 @@ app.post(
         return;
       }
       const result = await importBillsFromBuffer(req.file.buffer, user);
+      res.status(result.ok ? 200 : 422).json(result);
+      return;
+    }
+
+    if (type === 'bills_v2') {
+      if (
+        user.role !== 'super_admin' &&
+        !user.effectivePermissions.includes('module_import') &&
+        !user.effectivePermissions.includes('module_spp_campus_1') &&
+        !user.effectivePermissions.includes('module_spp_campus_2') &&
+        !user.effectivePermissions.includes('module_pengembangan') &&
+        !user.effectivePermissions.includes('module_ppdb')
+      ) {
+        res.status(403).json({ error: 'Akses ditolak untuk import Template Tagihan Ke-2.' });
+        return;
+      }
+      const rawBillType = String(req.body?.billType || 'pengembangan').trim().toLowerCase();
+      const billType: 'spp' | 'pengembangan' | 'ppdb_global' =
+        rawBillType === 'spp'
+          ? 'spp'
+          : rawBillType === 'ppdb_global'
+            ? 'ppdb_global'
+            : 'pengembangan';
+      const title = String(req.body?.title || '').trim();
+      const billingMonth = parsePositiveInt(req.body?.billingMonth);
+      const billingYear = parsePositiveInt(req.body?.billingYear) || new Date().getFullYear();
+      const defaultCampusRaw = parsePositiveInt(req.body?.defaultCampus);
+      const defaultCampus: 1 | 2 = defaultCampusRaw === 2 ? 2 : 1;
+      const overwriteScope = String(req.body?.overwriteScope || '') === 'true';
+
+      const result = await importBillsTemplate2FromBuffer(req.file.buffer, user, {
+        billType,
+        title,
+        billingMonth,
+        billingYear,
+        defaultCampus,
+        overwriteScope,
+      });
+      res.status(result.ok ? 200 : 422).json(result);
+      return;
+    }
+
+    if (type === 'ppdb_global') {
+      if (user.role !== 'super_admin' && !user.effectivePermissions.includes('module_ppdb')) {
+        res.status(403).json({ error: 'Akses ditolak untuk import tagihan seragam global PPDB.' });
+        return;
+      }
+      const defaultCampusRaw = parsePositiveInt(req.body?.defaultCampus);
+      const result = await importGlobalUniformOrdersFromBuffer(req.file.buffer, user, {
+        defaultCampus: defaultCampusRaw === 2 ? 2 : 1,
+      });
       res.status(result.ok ? 200 : 422).json(result);
       return;
     }
